@@ -28,6 +28,11 @@ if ($plant_sess === '651ac623-5e48-44cc-b2f6-5d622603f53c') {
 $decoded_proses = json_decode($proses->proses_produksi ?? '', true);
 $proses_data = is_array($decoded_proses) ? $decoded_proses : [];
 
+$formula_uuid_sess = set_value(
+	'formula_uuid',
+	$proses_data['_meta']['formula_uuid'] ?? ''
+);
+
 // Ambil jumlah kolom dari metadata.
 if (isset($proses_data['_meta']['jumlah_kolom'])) {
 	$jumlah_kolom_awal = (int) $proses_data['_meta']['jumlah_kolom'];
@@ -82,14 +87,10 @@ $proses_produksi = [
 		'yeast',
 		'bread_improver',
 		'premix',
-		[
-			'label' => 'N55BC',
-			'params' => ['n55bc']
-		],
-		[
-			'label' => 'NP55BCY / NP55BCO',
-			'params' => ['np55bcy_np55bco']
-		],
+		'n55bc_a',
+		'n55bc_b',
+		'np55bcys',
+		'np55bcos',
 		'shortening',
 		'chill_water'
 	],
@@ -124,8 +125,10 @@ $label_param = [
 	'yeast' => 'Yeast',
 	'bread_improver' => 'Bread Improver',
 	'premix' => 'Premix',
-	'n55bc' => 'N55BC',
-	'np55bcy_np55bco' => 'NP55BCY / NP55BCO',
+	'n55bc_a' => 'N55BC A',
+	'n55bc_b' => 'N55BC B',
+	'np55bcys' => 'NP55BCYS',
+	'np55bcos' => 'NP55BCOS',
 	'shortening' => 'Shortening',
 	'chill_water' => 'Chill Water (14 - 16°C)',
 	'waktu_mixing_1' => 'Waktu Mixing 1',
@@ -146,6 +149,20 @@ $label_param = [
 	'expand_roti' => 'Expand Roti (%)',
 	'suhu_produk' => 'Suhu Produk (80 - 97°C)',
 	'sensori_produk' => 'Sensori Produk'
+];
+
+// Hubungan nama bahan Master Formula dengan key tabel proses.
+$bahanFormula = [
+	'tepung_terigu'  => 'Tepung Terigu',
+	'tepung_tapioka' => 'Tepung Tapioka',
+	'yeast'          => 'Yeast',
+	'bread_improver' => 'Bread Improver',
+	'n55bc_a'        => 'N55BC A',
+	'n55bc_b'        => 'N55BC B',
+	'np55bcys'       => 'NP55BCYS',
+	'np55bcos'       => 'NP55BCOS',
+	'shortening'     => 'Shortening',
+	'chill_water'    => 'Air'
 ];
 
 $standar_berat = [];
@@ -236,10 +253,23 @@ $default_baking = [
 							<?php foreach ($produk_list as $p): ?>
 								<option
 									value="<?= html_escape($p->nama_produk) ?>"
+									data-uuid="<?= html_escape($p->uuid) ?>"
 									<?= $nama_produk_sess == $p->nama_produk ? 'selected' : '' ?>>
 									<?= html_escape($p->nama_produk) ?>
 								</option>
 							<?php endforeach; ?>
+						</select>
+					</div>
+
+					<div class="col-md-3">
+						<label class="font-weight-bold">Nama Formulasi</label>
+						<select
+							name="formula_uuid"
+							id="select_nama_formulasi"
+							class="form-control"
+							required
+							disabled>
+							<option value="">-- Pilih Formulasi --</option>
 						</select>
 					</div>
 				</div>
@@ -307,6 +337,7 @@ $default_baking = [
 														type="text"
 														name="proses_produksi[<?= $kategori ?>][<?= $stdParam ?>][0]"
 														class="form-control form-control-sm std-berat"
+														data-bahan="<?= html_escape($bahanFormula[$stdParam] ?? '') ?>"
 														value="<?= html_escape((string) $stdVal) ?>"
 														readonly>
 												<?php endif; ?>
@@ -324,8 +355,10 @@ $default_baking = [
 													'tepung_tapioka',
 													'yeast',
 													'bread_improver',
-													'n55bc',
-													'np55bcy_np55bco',
+													'n55bc_a',
+													'n55bc_b',
+													'np55bcys',
+													'np55bcos',
 													'shortening',
 													'chill_water'
 												], true)
@@ -359,12 +392,26 @@ $default_baking = [
 
 													<div class="d-flex align-items-center" style="gap: 4px;">
 														<?php foreach ($fieldAcuan as $field): ?>
+
+															<?php
+															$classAcuan = '';
+
+															if ($field === 'dokumen') {
+																$classAcuan = 'acuan-dokumen';
+															} elseif ($field === 'revisi') {
+																$classAcuan = 'acuan-revisi';
+															} elseif ($field === 'no_formula') {
+																$classAcuan = 'acuan-formula';
+															}
+															?>
+
 															<input
 																type="text"
 																name="proses_produksi[<?= $kategori ?>][<?= $field ?>][<?= $col ?>]"
-																class="form-control form-control-sm"
+																class="form-control form-control-sm <?= $classAcuan ?>"
 																placeholder="<?= $label_param[$field] ?? $field ?>"
 																value="<?= html_escape((string) ($proses_data[$kategori][$field][$col] ?? '')) ?>">
+
 														<?php endforeach; ?>
 													</div>
 
@@ -561,12 +608,274 @@ $default_baking = [
 
 <script>
 	$(document).ready(function() {
+
+		// =========================================
+		// MASTER FORMULA
+		// =========================================
+
+		let formulaRequest = null;
+		let detailFormulaRequest = null;
+
+		const urlMasterFormula = '<?= site_url("form/proses/get_master_formula") ?>';
+
+		const formulaTersimpan = <?= json_encode($formula_uuid_sess) ?>;
+
+		const $selectProduk = $('#select_nama_produk');
+		const $selectFormulasi = $('#select_nama_formulasi');
+
+		function kosongkanAcuanFormula() {
+			$('.acuan-dokumen').val('');
+			$('.acuan-revisi').val('');
+			$('.acuan-formula').val('');
+		}
+
+		function kosongkanStdBerat() {
+			$('.std-berat').val('');
+		}
+
+		function formatStandarBerat(value) {
+
+			if (value === null || value === undefined || value === '') {
+				return '';
+			}
+
+			let angka = String(value).trim();
+
+			if (angka.includes('.')) {
+				angka = angka
+					.replace(/0+$/, '')
+					.replace(/\.$/, '');
+			}
+
+			return angka;
+		}
+
+		function normalisasiBahan(nama) {
+
+			let hasil = String(nama || '')
+				.trim()
+				.toLowerCase()
+				.replace(/[^a-z0-9]/g, '');
+
+			const alias = {
+				'breadimprove': 'breadimprover',
+				'breadimprover': 'breadimprover'
+			};
+
+			return alias[hasil] || hasil;
+		}
+
+		function isiDetailFormula(formulaUuid, produkUuid) {
+
+			if (detailFormulaRequest && detailFormulaRequest.readyState !== 4) {
+				detailFormulaRequest.abort();
+			}
+
+			detailFormulaRequest = $.ajax({
+				url: urlMasterFormula,
+				type: 'GET',
+				dataType: 'json',
+				data: {
+					produk_uuid: produkUuid,
+					formula_uuid: formulaUuid
+				},
+
+				success: function(response) {
+
+					if (!response.success) {
+						console.warn(response.message);
+						return;
+					}
+
+					const data = response.data;
+
+					// Isi Acuan Dokumen.
+					$('.acuan-dokumen').val(data.no_dokumen || '');
+
+					// Isi Revisi.
+					$('.acuan-revisi').val(data.revisi || '');
+
+					// Isi No. Formula.
+					$('.acuan-formula').val(data.formula || '');
+
+					// Kosongkan Std. Berat sebelum mengisi formulasi baru.
+					kosongkanStdBerat();
+
+					// Isi Std. Berat dari Master Formula.
+					if (Array.isArray(data.detail)) {
+
+						data.detail.forEach(function(item) {
+
+							const namaBahan = normalisasiBahan(item.nama_bahan);
+							const standarBerat = formatStandarBerat(item.standar_berat);
+
+							$('.std-berat').each(function() {
+
+								const namaTarget = normalisasiBahan(
+									$(this).data('bahan')
+								);
+
+								if (namaBahan === namaTarget) {
+									$(this).val(standarBerat);
+								}
+
+							});
+
+						});
+
+					}
+				},
+
+				error: function(xhr, status) {
+
+					if (status !== 'abort') {
+						console.error(
+							'Gagal mengambil detail formulasi:',
+							xhr.responseText
+						);
+					}
+				}
+			});
+		}
+
+		function muatDaftarFormulasi(formulaTerpilih = '') {
+
+			const produkUuid = $selectProduk.find(':selected').data('uuid');
+
+			if (formulaRequest && formulaRequest.readyState !== 4) {
+				formulaRequest.abort();
+			}
+
+			if (!produkUuid) {
+
+				$selectFormulasi
+					.empty()
+					.append('<option value="">-- Pilih Formulasi --</option>')
+					.prop('disabled', true);
+
+				return;
+			}
+
+			$selectFormulasi
+				.empty()
+				.append('<option value="">Memuat formulasi...</option>')
+				.prop('disabled', true);
+
+			formulaRequest = $.ajax({
+				url: urlMasterFormula,
+				type: 'GET',
+				dataType: 'json',
+				data: {
+					produk_uuid: produkUuid
+				},
+
+				success: function(response) {
+
+					$selectFormulasi.empty();
+
+					if (
+						!response.success ||
+						!Array.isArray(response.data) ||
+						response.data.length === 0
+					) {
+
+						$selectFormulasi
+							.append('<option value="">Formulasi belum tersedia</option>')
+							.prop('disabled', true);
+
+						return;
+					}
+
+					const formulaUuidTerpilih = '<?= html_escape($formula_uuid_sess) ?>';
+
+					response.data.forEach(function(formula) {
+						const selected = formula.uuid == formulaUuidTerpilih ? 'selected' : '';
+
+						$('#select_nama_formulasi').append(
+							`<option value="${formula.uuid}" ${selected}>
+								${formula.nama_formulasi}
+							</option>`
+						);
+					});
+
+					$selectFormulasi.prop('disabled', false);
+
+					// Pilih formulasi lama ketika halaman Edit dibuka.
+					if (formulaTerpilih) {
+
+						$selectFormulasi.val(formulaTerpilih);
+
+						if ($selectFormulasi.val()) {
+							isiDetailFormula(formulaTerpilih, produkUuid);
+						}
+					}
+				},
+
+				error: function(xhr, status) {
+
+					if (status !== 'abort') {
+
+						console.error(
+							'Gagal mengambil daftar formulasi:',
+							xhr.responseText
+						);
+
+						$selectFormulasi
+							.empty()
+							.append('<option value="">Gagal memuat formulasi</option>')
+							.prop('disabled', true);
+					}
+				}
+			});
+		}
+
+		// Ketika produk diganti.
+		$selectProduk.on('change', function() {
+
+			if (detailFormulaRequest && detailFormulaRequest.readyState !== 4) {
+				detailFormulaRequest.abort();
+			}
+
+			kosongkanAcuanFormula();
+			kosongkanStdBerat();
+
+			muatDaftarFormulasi();
+		});
+
+		// Ketika formulasi diganti.
+		$selectFormulasi.on('change', function() {
+
+			const formulaUuid = $(this).val();
+			const produkUuid = $selectProduk.find(':selected').data('uuid');
+
+			if (!formulaUuid || !produkUuid) {
+
+				kosongkanAcuanFormula();
+				kosongkanStdBerat();
+
+				return;
+			}
+
+			isiDetailFormula(formulaUuid, produkUuid);
+		});
+
+		// Jika produk sudah terpilih ketika halaman Edit dibuka.
+		if ($selectProduk.val()) {
+			muatDaftarFormulasi(formulaTersimpan);
+		}
+
+
+		// =========================================
+		// KOLOM INPUT DINAMIS
+		// =========================================
+
 		let jumlahKolomAktif = <?= (int) $jumlah_kolom_awal ?>;
 		jumlahKolomAktif = Math.max(1, Math.min(10, jumlahKolomAktif));
 
 		const maksimalKolom = 10;
 
 		function perbaruiKolomInput() {
+
 			for (let i = 1; i <= maksimalKolom; i++) {
 				$('.kolom-input-' + i).toggleClass(
 					'aktif',
@@ -594,6 +903,7 @@ $default_baking = [
 		}
 
 		$('#btnTambahInput').on('click', function() {
+
 			if (jumlahKolomAktif < maksimalKolom) {
 				jumlahKolomAktif++;
 				perbaruiKolomInput();
@@ -601,6 +911,7 @@ $default_baking = [
 		});
 
 		$('#btnHapusInput').on('click', function() {
+
 			if (jumlahKolomAktif <= 1) {
 				return;
 			}
@@ -617,6 +928,7 @@ $default_baking = [
 			$('.kolom-input-' + kolomDihapus)
 				.find('input')
 				.each(function() {
+
 					if ($(this).is(':checkbox')) {
 						$(this).prop('checked', false).val('');
 					} else {
@@ -628,12 +940,15 @@ $default_baking = [
 			perbaruiKolomInput();
 		});
 
+
 		// =========================================
 		// AUTOFILL PREFIX KODE PRODUKSI
 		// =========================================
+
 		let prefixKodeProduksi = '';
 
 		function buatPrefixKodeProduksi() {
+
 			const tanggal = $('#tanggal_mixing').val();
 			const kodePlant = $('#tanggal_mixing').data('kode-plant');
 
@@ -652,6 +967,7 @@ $default_baking = [
 		}
 
 		function perbaruiPrefixKodeProduksi() {
+
 			const prefixBaru = buatPrefixKodeProduksi();
 
 			if (!prefixBaru) {
@@ -659,6 +975,7 @@ $default_baking = [
 			}
 
 			$('.kode_produksi_field').each(function() {
+
 				let nilai = $(this).val().trim();
 
 				if (prefixKodeProduksi && nilai.startsWith(prefixKodeProduksi)) {
@@ -680,19 +997,35 @@ $default_baking = [
 		// Jalankan ketika Edit dibuka.
 		perbaruiPrefixKodeProduksi();
 
-		// Pastikan checkbox yang dicentang mengirim nilai ✓.
+
+		// =========================================
+		// CHECKBOX
+		// =========================================
+
 		$('input[type="checkbox"]').each(function() {
 			$(this).val($(this).is(':checked') ? '✓' : '');
 		});
 
+		$(document).on('change', 'input[type="checkbox"]', function() {
+			$(this).val($(this).is(':checked') ? '✓' : '');
+		});
+
+
+		// =========================================
+		// PERHITUNGAN DURASI PROOFING
+		// =========================================
+
 		function parseIndexFromName(name) {
+
 			if (!name) return null;
 
 			const match = name.match(/\[(\d+)\]$/);
+
 			return match ? parseInt(match[1], 10) : null;
 		}
 
 		function calcDurationByIndex(idx) {
+
 			if (!idx || isNaN(idx)) return;
 
 			const jamMulaiSel = $(
@@ -744,6 +1077,7 @@ $default_baking = [
 			'change',
 			'input[name*="[jam_mulai]"], input[name*="[jam_selesai]"]',
 			function() {
+
 				const idx = parseIndexFromName($(this).attr('name') || '');
 
 				if (idx) {
@@ -753,6 +1087,7 @@ $default_baking = [
 		);
 
 		$('input[name*="[jam_mulai]"]').each(function() {
+
 			const idx = parseIndexFromName($(this).attr('name') || '');
 
 			if (idx) {
@@ -760,10 +1095,7 @@ $default_baking = [
 			}
 		});
 
-		$(document).on('change', 'input[type="checkbox"]', function() {
-			$(this).val($(this).is(':checked') ? '✓' : '');
-		});
-
 		perbaruiKolomInput();
+
 	});
 </script>

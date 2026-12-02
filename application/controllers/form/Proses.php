@@ -673,12 +673,14 @@ class Proses extends MY_Controller
 
 	public function cetak_audit()
 	{
+		ob_start();
+		
 		error_reporting(0);
 
 		$tanggal = $this->input->post('tanggal');
 
 		if (empty($tanggal)) {
-			redirect('produksi?error=nodata');
+			redirect('proses?error=nodata');
 			return;
 		}
 
@@ -713,7 +715,7 @@ class Proses extends MY_Controller
 		}
 
 		if (empty($allData)) {
-			redirect('produksi?error=notfound');
+			redirect('proses?error=notfound');
 			return;
 		}
 
@@ -785,17 +787,29 @@ class Proses extends MY_Controller
 
 		$filename = 'Verifikasi_Proses_Produksi_' . $tanggal . '.pdf';
 
+		// Bersihkan seluruh output buffer sebelum PDF dikirim
+		while (ob_get_level() > 0) {
+			ob_end_clean();
+		}
+
+		// Kirim PDF ke browser
+		header('Content-Type: application/pdf');
+		header('Content-Disposition: inline; filename="' . $filename . '"');
+
 		$pdf->Output($filename, 'I');
+		exit;
 	}
 
 	public function cetak()
 	{
+		ob_start();
+
 		error_reporting(0);
 
 		$tanggal = $this->input->post('tanggal');
 
 		if (empty($tanggal)) {
-			redirect('produksi?error=nodata');
+			redirect('proses?error=nodata');
 			return;
 		}
 
@@ -830,7 +844,7 @@ class Proses extends MY_Controller
 		}
 
 		if (empty($allData)) {
-			redirect('produksi?error=notfound');
+			redirect('proses?error=notfound');
 			return;
 		}
 
@@ -927,7 +941,17 @@ class Proses extends MY_Controller
 
 		$filename = 'Verifikasi_Proses_Produksi_' . $tanggal . '.pdf';
 
+		// Bersihkan seluruh output buffer sebelum PDF dikirim
+		while (ob_get_level() > 0) {
+			ob_end_clean();
+		}
+
+		// Kirim PDF ke browser
+		header('Content-Type: application/pdf');
+		header('Content-Disposition: inline; filename="' . $filename . '"');
+
 		$pdf->Output($filename, 'I');
+		exit;
 	}
 
 	private function _generate_halaman_produksi(
@@ -1155,198 +1179,277 @@ class Proses extends MY_Controller
 
 		foreach ($label_param_produksi as $key => $label) {
 
-			$pdf->Cell($lebarLabel, 4, $label, 1);
+	// -----------------------------------------
+	// JUDUL BAGIAN: SATU BARIS PENUH
+	// -----------------------------------------
+	if (in_array($key, [
+		'dough',
+		'premix',
+		'hasil_mixing',
+		'electric_baking'
+	])) {
 
-			// -----------------------------------------
-			// BARIS JUDUL / KATEGORI
-			// -----------------------------------------
-			if (in_array($key, [
-				'dough',
-				'berat_rm',
-				'hasil_mixing',
-				'proofing',
-				'electric_baking',
-				'hasil_baking'
-			])) {
+		$pdf->SetFont('times', 'B', 7);
+		$pdf->Cell(
+			$lebarHalaman,
+			5,
+			strtoupper($label),
+			1,
+			1,
+			'L'
+		);
+		$pdf->SetFont('times', '', 6.5);
 
-				$pdf->Cell(
-					$lebarStandar,
-					4,
-					$key === 'berat_rm' ? 'Berat (Kg)' : '',
-					1,
-					0,
-					'C'
-				);
+		continue;
+	}
 
-				$pdf->Cell(
-					$lebarKodeBatch,
-					4,
-					$key === 'berat_rm' ? 'Kode Batch' : '',
-					1,
-					0,
-					'C'
-				);
+	// -----------------------------------------
+	// KONDISI RM: LABEL TEBAL + HEADER KOLOM
+	// -----------------------------------------
+	if ($key === 'berat_rm') {
 
-				for ($i = 1; $i <= $jumlah_kolom; $i++) {
-					$pdf->Cell($lebarKolomInput, 4, '', 1);
-				}
+		$pdf->SetFont('times', 'B', 6.5);
 
-				$pdf->Ln();
-				continue;
-			}
+		$pdf->Cell(
+			$lebarLabel,
+			4,
+			$label,
+			1,
+			0,
+			'L'
+		);
 
-			// -----------------------------------------
-			// ACUAN DOKUMEN / REVISI / FORMULASI
-			// -----------------------------------------
-			if ($key === 'no_dokumen') {
-				$cetakBarisGabungan(
-					'dough_mixing',
-					['dokumen', 'revisi', 'no_formula']
-				);
+		$pdf->Cell(
+			$lebarStandar,
+			4,
+			'Berat (Kg)',
+			1,
+			0,
+			'C'
+		);
 
-				continue;
-			}
+		$pdf->Cell(
+			$lebarKodeBatch,
+			4,
+			'Kode Batch',
+			1,
+			0,
+			'C'
+		);
 
-			// -----------------------------------------
-			// JAM MULAI / SELESAI PROOFING
-			// -----------------------------------------
-			if ($key === 'jam_mulai_proofing') {
-				$cetakBarisGabungan(
-					'proofing',
-					['jam_mulai', 'jam_selesai']
-				);
+		for ($i = 1; $i <= $jumlah_kolom; $i++) {
+			$pdf->Cell($lebarKolomInput, 4, '', 1);
+		}
 
-				continue;
-			}
+		$pdf->Ln();
+		$pdf->SetFont('times', '', 6.5);
 
-			// -----------------------------------------
-			// SUHU SETTING / AKTUAL PROOFING
-			// -----------------------------------------
-			if ($key === 'suhu_setting_proofing') {
-				$cetakBarisGabungan(
-					'proofing',
-					['suhu_setting', 'suhu_aktual']
-				);
+		continue;
+	}
 
-				continue;
-			}
+	// -----------------------------------------
+	// BARIS JUDUL YANG TETAP MENGIKUTI FORMAT TABEL
+	// -----------------------------------------
+	if (in_array($key, [
+		'proofing',
+		'hasil_baking'
+	])) {
 
-			// -----------------------------------------
-			// RH SETTING / AKTUAL PROOFING
-			// -----------------------------------------
-			if ($key === 'rh_setting_proofing') {
-				$cetakBarisGabungan(
-					'proofing',
-					['rh_setting', 'rh_aktual']
-				);
+		$pdf->Cell(
+			$lebarLabel,
+			4,
+			$label,
+			1,
+			0,
+			'L'
+		);
 
-				continue;
-			}
+		$pdf->Cell($lebarStandar, 4, '', 1, 0, 'C');
+		$pdf->Cell($lebarKodeBatch, 4, '', 1, 0, 'C');
 
-			// -----------------------------------------
-			// WAKTU MIXING 1 / 2
-			// -----------------------------------------
-			if ($key === 'mixing_place') {
-				$cetakBarisGabungan(
-					'mixing',
-					['waktu_mixing_1', 'waktu_mixing_2']
-				);
+		for ($i = 1; $i <= $jumlah_kolom; $i++) {
+			$pdf->Cell($lebarKolomInput, 4, '', 1);
+		}
 
-				continue;
-			}
+		$pdf->Ln();
+		continue;
+	}
 
-			// -----------------------------------------
-			// BAKING TIME HIGH / LOW
-			// -----------------------------------------
-			if ($key === 'baking_time') {
-				$cetakBarisGabungan(
-					'electric_baking',
-					['baking_time_high', 'baking_time_low']
-				);
+	// -----------------------------------------
+	// LABEL BARIS DATA BIASA
+	// -----------------------------------------
+	$pdf->Cell(
+		$lebarLabel,
+		4,
+		$label,
+		1,
+		0,
+		'L'
+	);
 
-				continue;
-			}
+	// -----------------------------------------
+	// ACUAN DOKUMEN / REVISI / FORMULASI
+	// -----------------------------------------
+	if ($key === 'no_dokumen') {
 
-			// -----------------------------------------
-			// FIELD YANG MEMILIKI MAPPING
-			// -----------------------------------------
-			if (isset($mapping_field[$key])) {
+		$cetakBarisGabungan(
+			'dough_mixing',
+			['dokumen', 'revisi', 'no_formula']
+		);
 
-				[$group, $field] = $mapping_field[$key];
+		continue;
+	}
 
-				$std_value = $group === 'kondisi_rm'
-					? ($proses_produksi[$group][$field][0] ?? '')
-					: '';
+	// -----------------------------------------
+	// JAM MULAI / SELESAI PROOFING
+	// -----------------------------------------
+	if ($key === 'jam_mulai_proofing') {
 
-				$pdf->Cell(
-					$lebarStandar,
-					4,
-					$std_value,
-					1,
-					0,
-					'C'
-				);
+		$cetakBarisGabungan(
+			'proofing',
+			['jam_mulai', 'jam_selesai']
+		);
 
-				$kode_batch = '';
+		continue;
+	}
 
-				if (isset($mapping_kode_batch[$key])) {
-					$field_batch = $mapping_kode_batch[$key];
+	// -----------------------------------------
+	// SUHU SETTING / AKTUAL PROOFING
+	// -----------------------------------------
+	if ($key === 'suhu_setting_proofing') {
 
-					$kode_batch =
-						$proses_produksi['kondisi_rm']['kode_batch_' . $field_batch] ?? '';
-				}
+		$cetakBarisGabungan(
+			'proofing',
+			['suhu_setting', 'suhu_aktual']
+		);
 
-				$pdf->Cell(
-					$lebarKodeBatch,
-					4,
-					$kode_batch,
-					1,
-					0,
-					'C'
-				);
+		continue;
+	}
 
-				for ($i = 1; $i <= $jumlah_kolom; $i++) {
+	// -----------------------------------------
+	// RH SETTING / AKTUAL PROOFING
+	// -----------------------------------------
+	if ($key === 'rh_setting_proofing') {
 
-					$value = $proses_produksi[$group][$field][$i] ?? '';
+		$cetakBarisGabungan(
+			'proofing',
+			['rh_setting', 'rh_aktual']
+		);
 
-					$checkmark_values = ['1', '✓', 'oke', 'ok', 'baik'];
+		continue;
+	}
 
-					$is_checked = in_array(
-						strtolower(trim((string) $value)),
-						array_map('strtolower', $checkmark_values)
-					);
+	// -----------------------------------------
+	// WAKTU MIXING 1 / 2
+	// -----------------------------------------
+	if ($key === 'mixing_place') {
 
-					if (
-						($group === 'kondisi_rm' && $is_checked) ||
-						($group === 'mixing' && $field === 'sensori' && $is_checked) ||
-						($group === 'hasil_baking' && $field === 'sensori_produk' && $is_checked)
-					) {
-						$pdf->SetFont('dejavusans', '', 7);
-						$pdf->Cell($lebarKolomInput, 4, '✓', 1, 0, 'C');
-						$pdf->SetFont('times', '', 6.5);
-					} else {
-						$pdf->Cell(
-							$lebarKolomInput,
-							4,
-							$value,
-							1,
-							0,
-							'C'
-						);
-					}
-				}
+		$cetakBarisGabungan(
+			'mixing',
+			['waktu_mixing_1', 'waktu_mixing_2']
+		);
+
+		continue;
+	}
+
+	// -----------------------------------------
+	// BAKING TIME HIGH / LOW
+	// -----------------------------------------
+	if ($key === 'baking_time') {
+
+		$cetakBarisGabungan(
+			'electric_baking',
+			['baking_time_high', 'baking_time_low']
+		);
+
+		continue;
+	}
+
+	// -----------------------------------------
+	// FIELD YANG MEMILIKI MAPPING
+	// -----------------------------------------
+	if (isset($mapping_field[$key])) {
+
+		[$group, $field] = $mapping_field[$key];
+
+		$std_value = $group === 'kondisi_rm'
+			? ($proses_produksi[$group][$field][0] ?? '')
+			: '';
+
+		$pdf->Cell(
+			$lebarStandar,
+			4,
+			$std_value,
+			1,
+			0,
+			'C'
+		);
+
+		$kode_batch = '';
+
+		if (isset($mapping_kode_batch[$key])) {
+
+			$field_batch = $mapping_kode_batch[$key];
+
+			$kode_batch =
+				$proses_produksi['kondisi_rm']['kode_batch_' . $field_batch] ?? '';
+		}
+
+		$pdf->Cell(
+			$lebarKodeBatch,
+			4,
+			$kode_batch,
+			1,
+			0,
+			'C'
+		);
+
+		for ($i = 1; $i <= $jumlah_kolom; $i++) {
+
+			$value = $proses_produksi[$group][$field][$i] ?? '';
+
+			$checkmark_values = ['1', '✓', 'oke', 'ok', 'baik'];
+
+			$is_checked = in_array(
+				strtolower(trim((string) $value)),
+				array_map('strtolower', $checkmark_values)
+			);
+
+			if (
+				($group === 'kondisi_rm' && $is_checked) ||
+				($group === 'mixing' && $field === 'sensori' && $is_checked) ||
+				($group === 'hasil_baking' && $field === 'sensori_produk' && $is_checked)
+			) {
+
+				$pdf->SetFont('dejavusans', '', 7);
+				$pdf->Cell($lebarKolomInput, 4, '✓', 1, 0, 'C');
+				$pdf->SetFont('times', '', 6.5);
+
 			} else {
 
-				$pdf->Cell($lebarStandar, 4, '', 1);
-				$pdf->Cell($lebarKodeBatch, 4, '', 1);
-
-				for ($i = 1; $i <= $jumlah_kolom; $i++) {
-					$pdf->Cell($lebarKolomInput, 4, '', 1);
-				}
+				$pdf->Cell(
+					$lebarKolomInput,
+					4,
+					$value,
+					1,
+					0,
+					'C'
+				);
 			}
-
-			$pdf->Ln();
 		}
+
+	} else {
+
+		$pdf->Cell($lebarStandar, 4, '', 1);
+		$pdf->Cell($lebarKodeBatch, 4, '', 1);
+
+		for ($i = 1; $i <= $jumlah_kolom; $i++) {
+			$pdf->Cell($lebarKolomInput, 4, '', 1);
+		}
+	}
+
+	$pdf->Ln();
+}
 
 		// =====================================================
 		// PEMERIKSAAN FINISHED PRODUCT
@@ -1896,14 +1999,26 @@ class Proses extends MY_Controller
 		set_time_limit(0);
 
 		$tanggal = $this->input->post('tanggal');
-		$shift   = $this->input->post('shift');
 
-		if (!$tanggal || !$shift) {
-			show_error('Tanggal atau Shift tidak dipilih', 404);
+		if (!$tanggal) {
+			show_error('Tanggal belum dipilih', 400);
 		}
 
-		$rawData = $this->proses_model
-			->get_by_tanggal_shift_verif_excel($tanggal, $shift);
+		// Ambil data semua shift
+		$rawData = [];
+
+		foreach ([1, 2, 3] as $shift) {
+
+			$dataShift = $this->proses_model
+				->get_by_tanggal_shift_verif_excel($tanggal, $shift);
+
+			if (!empty($dataShift)) {
+				foreach ($dataShift as $row) {
+					$row->shift_export = $shift;
+					$rawData[] = $row;
+				}
+			}
+		}
 
 		if (empty($rawData)) {
 			show_error('Data tidak ditemukan', 404);
@@ -2151,15 +2266,34 @@ class Proses extends MY_Controller
 
 		gc_collect_cycles();
 
+		// Nama file Excel
 		$filename = "Verifikasi_Produksi_{$tanggal}_Shift{$shift}.xlsx";
 
-		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-		header('Content-Disposition: attachment; filename="' . $filename . '"');
-		header('Cache-Control: max-age=0');
+		// Simpan workbook ke file sementara terlebih dahulu
+		$tempFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR
+			. uniqid('proses_', true) . '.xlsx';
 
 		$writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
 		$writer->setPreCalculateFormulas(false);
-		$writer->save('php://output');
+		$writer->save($tempFile);
+
+		// Bersihkan output buffer agar tidak merusak struktur file Excel
+		while (ob_get_level() > 0) {
+			@ob_end_clean();
+		}
+
+		// Kirim file ke browser
+		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		header('Content-Disposition: attachment; filename="' . $filename . '"');
+		header('Content-Length: ' . filesize($tempFile));
+		header('Cache-Control: max-age=0');
+		header('Pragma: public');
+
+		readfile($tempFile);
+
+		// Hapus file sementara
+		unlink($tempFile);
+
 		exit;
 	}
 }

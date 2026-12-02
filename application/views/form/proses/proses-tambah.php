@@ -45,14 +45,10 @@
 						'yeast',
 						'bread_improver',
 						'premix',
-						[
-							'label' => 'N55BC',
-							'params' => ['n55bc']
-						],
-						[
-							'label' => 'NP55BCY / NP55BCO',
-							'params' => ['np55bcy_np55bco']
-						],
+						'n55bc_a',
+						'n55bc_b',
+						'np55bcys',
+						'np55bcos',
 						'shortening',
 						'chill_water'
 					],
@@ -90,6 +86,10 @@
 					'yeast' => 'Yeast',
 					'bread_improver' => 'Bread Improver',
 					'premix' => 'Premix',
+					'n55bc_a'  => 'N55BC A',
+					'n55bc_b'  => 'N55BC B',
+					'np55bcys' => 'NP55BCYS',
+					'np55bcos' => 'NP55BCOS',
 					'n55bc_sensori' => 'Sensori',
 					'n55bc_formulasi' => 'Formulasi',
 					'np55bcy_np55bco_sensori' => 'Sensori',
@@ -215,14 +215,16 @@
 
 												// Hubungan nama bahan Master Formula dengan key tabel proses.
 												$bahanFormula = [
-													'tepung_terigu'     => 'Tepung Terigu',
-													'tepung_tapioka'    => 'Tepung Tapioka',
-													'yeast'             => 'Yeast',
-													'bread_improver'    => 'Bread Improve',
-													'n55bc'             => 'N55BC',
-													'np55bcy_np55bco'   => 'NP55BCY / NP55BCO',
-													'shortening'        => 'Shortening',
-													'chill_water'       => 'Chill Water (14 - 16°C)'
+													'tepung_terigu'  => 'Tepung Terigu',
+													'tepung_tapioka' => 'Tepung Tapioka',
+													'yeast'          => 'Yeast',
+													'bread_improver' => 'Bread Improver',
+													'n55bc_a'        => 'N55BC A',
+													'n55bc_b'        => 'N55BC B',
+													'np55bcys'       => 'NP55BCYS',
+													'np55bcos'       => 'NP55BCOS',
+													'shortening'     => 'Shortening',
+													'chill_water'    => 'Air'
 												];
 												?>
 
@@ -248,7 +250,18 @@
 										<td class="text-center">
 											<?php if (
 												$kategori === 'kondisi_rm' &&
-												in_array($subParams[0], ['tepung_terigu', 'tepung_tapioka', 'yeast', 'bread_improver', 'n55bc', 'np55bcy_np55bco', 'shortening', 'chill_water'], true)
+												in_array($subParams[0], [
+													'tepung_terigu',
+													'tepung_tapioka',
+													'yeast',
+													'bread_improver',
+													'n55bc_a',
+													'n55bc_b',
+													'np55bcys',
+													'np55bcos',
+													'shortening',
+													'chill_water'
+												], true)
 											): ?>
 												<input type="text"
 													name="proses_produksi[<?= $kategori ?>][kode_batch_<?= $subParams[0] ?>]"
@@ -481,6 +494,20 @@
 			$('.acuan-formula').val('');
 		}
 
+		function normalisasiBahan(nama) {
+			let hasil = String(nama || '')
+				.trim()
+				.toLowerCase()
+				.replace(/[^a-z0-9]/g, '');
+
+			const alias = {
+				'breadimprove': 'breadimprover',
+				'breadimprover': 'breadimprover'
+			};
+
+			return alias[hasil] || hasil;
+		}
+
 		function kosongkanFormulasi() {
 			$selectFormulasi
 				.empty()
@@ -615,9 +642,6 @@
 					// Isi No. Formula.
 					$('.acuan-formula').val(data.formula || '');
 
-					// Detail bahan tersedia di data.detail.
-					//console.log('Detail Master Formula:', data.detail);
-					// Isi Std. Berat berdasarkan detail Master Formula.
 					// Kosongkan Std. Berat sebelum mengisi formulasi baru.
 					$('.std-berat').val('');
 
@@ -626,19 +650,12 @@
 
 						data.detail.forEach(function(item) {
 
-							const namaBahan = String(item.nama_bahan || '')
-								.trim()
-								.toLowerCase()
-								.replace(/\s+/g, ' ');
-
+							const namaBahan = normalisasiBahan(item.nama_bahan);
 							const standarBerat = formatStandarBerat(item.standar_berat);
 
 							$('.std-berat').each(function() {
 
-								const namaTarget = String($(this).data('bahan') || '')
-									.trim()
-									.toLowerCase()
-									.replace(/\s+/g, ' ');
+								const namaTarget = normalisasiBahan($(this).data('bahan'));
 
 								if (namaBahan === namaTarget) {
 									$(this).val(standarBerat);

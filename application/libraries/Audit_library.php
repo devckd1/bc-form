@@ -63,26 +63,14 @@ class Audit_library
 		unset($source['id']);
 
 		/*
-     * Reset status approval/verifikasi.
-     */
-		if ($table === 'seasoning') {
-
-			if (array_key_exists('status_spv', $source)) {
-				$source['status_spv'] = 0;
+		 * Semua status approval/verifikasi pada record Audit
+		 * langsung dianggap selesai. Hanya record hasil salinan
+		 * yang diubah; record QC asli tetap tidak tersentuh.
+		 */
+		foreach ($source as $column => $value) {
+			if (strpos($column, 'status_') === 0) {
+				$source[$column] = 1;
 			}
-
-			if (array_key_exists('nama_spv', $source)) {
-				$source['nama_spv'] = '';
-			}
-
-			if (array_key_exists('catatan_spv', $source)) {
-				$source['catatan_spv'] = '';
-			}
-
-			/*
-         * tgl_update_spv tidak diubah.
-         * Kolom tersebut NOT NULL pada tabel seasoning.
-         */
 		}
 
 		/*

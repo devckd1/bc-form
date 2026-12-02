@@ -263,20 +263,41 @@
 				<hr>
 				<div class="form-group">
 					<label>Pilih Data yang akan dicetak:</label>
-					<form action="<?= base_url('proses/cetak') ?>" method="post" id="form_cetak_pdf">
+					<form action="<?= base_url('proses/cetak') ?>"
+						method="post"
+						id="form_cetak_pdf">
+
 						<div class="row mb-3">
+
 							<div class="col-md-3">
 								<label for="tanggal">Tanggal</label>
-								<input type="date" name="tanggal" id="tanggal" class="form-control" required>
+								<input
+									type="date"
+									name="tanggal"
+									id="tanggal"
+									class="form-control"
+									required>
 							</div>
+
 							<div class="col-md-6 align-self-end">
+
 								<button type="submit" class="btn btn-success">
-									<i class="fas fa-print fa-sm text-white-50"></i> Cetak PDF
+									<i class="fas fa-print fa-sm text-white-50"></i>
+									Cetak PDF
 								</button>
-								<button type="button" class="btn btn-primary" id="btn_export_excel">
-									<i class="fas fa-file-excel fa-sm text-white-50"></i> Export Excel
+
+								<button
+									type="button"
+									class="btn btn-primary"
+									id="btn_export_excel">
+
+									<i class="fas fa-file-excel fa-sm text-white-50"></i>
+									Export Excel
+
 								</button>
+
 							</div>
+
 						</div>
 					</form>
 				</div>
@@ -317,6 +338,42 @@
 		background-color: #f8f9fc;
 	}
 </style>
+<script>
+	$(document).ready(function() {
+
+		$('#btn_export_excel').on('click', function() {
+
+			const tanggal = $('#tanggal').val();
+
+			if (!tanggal) {
+				Swal.fire(
+					'Perhatian',
+					'Pilih tanggal terlebih dahulu.',
+					'warning'
+				);
+				return;
+			}
+
+			const form = $('<form>', {
+				method: 'POST',
+				action: '<?= base_url("proses/export_excel"); ?>'
+			});
+
+			form.append(
+				$('<input>', {
+					type: 'hidden',
+					name: 'tanggal',
+					value: tanggal
+				})
+			);
+
+			$('body').append(form);
+			form.submit();
+
+		});
+
+	});
+</script>
 <script>
 	$(document).ready(function() {
 

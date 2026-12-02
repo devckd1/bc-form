@@ -1,35 +1,38 @@
-<?php 
+<?php
 date_default_timezone_set('Asia/Jakarta');
+
 use Ramsey\Uuid\Uuid;
 
-class Produksi_baru_model extends CI_Model {
-	
+class Produksi_baru_model extends CI_Model
+{
+
 	public function rules()
 	{
-		return[
+		return [
 			[
 				'field' => 'bulan',
-				'label' => 'Month',
+				'label' => 'Bulan',
 				'rules' => 'required'
 			],
 			[
 				'field' => 'jumlah_hari',
-				'label' => 'Number of Days',
-				'rules' => 'required'
+				'label' => 'Jumlah Hari',
+				'rules' => 'required|integer'
 			],
 			[
 				'field' => 'tonase_produksi',
-				'label' => 'Production Tonnage',
-				'rules' => 'required'
+				'label' => 'Tonase Produksi',
+				'rules' => 'required|numeric'
 			],
 			[
 				'field' => 'hk_produksi',
-				'label' => 'Production Working Days',
-				'rules' => 'required'
+				'label' => 'HK Produksi',
+				'rules' => 'required|numeric'
 			],
 			[
 				'field' => 'keterangan',
-				'label' => 'Notes'
+				'label' => 'Keterangan',
+				'rules' => 'trim'
 			]
 		];
 	}
@@ -38,13 +41,14 @@ class Produksi_baru_model extends CI_Model {
 	{
 		$uuid = Uuid::uuid4()->toString();
 		$username = $this->session->userdata('username');
+
 		$bulan = $this->input->post('bulan') . '-01';
 		$jumlah_hari = $this->input->post('jumlah_hari');
 		$tonase_produksi = $this->input->post('tonase_produksi');
 		$hk_produksi = $this->input->post('hk_produksi');
 		$keterangan = $this->input->post('keterangan');
 
-		$data = array(
+		$data = [
 			'uuid' => $uuid,
 			'username' => $username,
 			'bulan' => $bulan,
@@ -53,10 +57,11 @@ class Produksi_baru_model extends CI_Model {
 			'hk_produksi' => $hk_produksi,
 			'plant' => $this->session->userdata('plant'),
 			'keterangan' => $keterangan,
-		);
+		];
 
 		$this->db->insert('produksi_baru', $data);
-		return($this->db->affected_rows() > 0) ? true :false;
+
+		return $this->db->affected_rows() > 0;
 	}
 
 	public function update($uuid)
@@ -77,13 +82,12 @@ class Produksi_baru_model extends CI_Model {
 		);
 
 		$this->db->update('produksi_baru', $data, array('uuid' => $uuid));
-		return($this->db->affected_rows() > 0) ? true :false;
-
+		return ($this->db->affected_rows() > 0) ? true : false;
 	}
 
 	public function get_all()
 	{
-		$this->db->order_by('created_at', 'DESC'); 
+		$this->db->order_by('created_at', 'DESC');
 		$data = $this->db->get('produksi_baru')->result();
 		return $data;
 	}
@@ -106,5 +110,4 @@ class Produksi_baru_model extends CI_Model {
 		$plant = $this->session->userdata('plant');
 		return $this->db->get_where('produksi_baru', ['plant' => $plant])->result();
 	}
-
 }

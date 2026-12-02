@@ -39,7 +39,7 @@
                     <div class="col-sm-6">
                         <label class="form-label font-weight-bold">Tonase Produksi</label>
                         <div class="input-group">
-                            <input type="number" name="tonase_produksi" step="0.01" class="form-control <?= form_error('tonase_produksi') ? 'invalid' : '' ?>" value="<?= set_value('tonase_produksi'); ?>">
+                            <input type="number" name="tonase_produksi" step="0.001" class="form-control <?= form_error('tonase_produksi') ? 'invalid' : '' ?>" value="<?= set_value('tonase_produksi'); ?>">
                             <div class="input-group-append">
                                 <span class="input-group-text">Ton</span>
                             </div>
@@ -55,7 +55,7 @@
                 <div class="form-group row">
                     <div class="col-sm-6">
                         <label class="form-label font-weight-bold">HK Produksi</label>
-                        <input type="number" name="hk_produksi" step="0.01" class="form-control <?= form_error('hk_produksi') ? 'invalid' : '' ?>" value="<?= set_value('hk_produksi'); ?>">
+                        <input type="number" name="hk_produksi" step="0.001" class="form-control <?= form_error('hk_produksi') ? 'invalid' : '' ?>" value="<?= set_value('hk_produksi'); ?>">
                         <small class="form-text text-muted font-italic">
                             *Masukkan nilai HK dalam format desimal
                         </small>
