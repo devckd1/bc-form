@@ -5,11 +5,7 @@
             Master Chiller
         </h1>
 
-        <a href="<?= base_url('master-chiller/tambah'); ?>"
-           class="btn btn-primary btn-sm shadow-sm">
-            <i class="fas fa-plus mr-1"></i>
-            Tambah Master
-        </a>
+        <a href="<?= base_url('master-chiller/tambah')?>" class="btn btn-md btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i>Tambah</a>
     </div>
 
     <div class="card shadow mb-4">

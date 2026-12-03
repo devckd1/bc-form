@@ -6,11 +6,7 @@
 			Master Data Suhu
 		</h1>
 
-		<a href="<?= base_url('master-suhu/tambah'); ?>"
-			class="btn btn-primary btn-sm">
-			<i class="fas fa-plus mr-1"></i>
-			Tambah Master Suhu
-		</a>
+		<a href="<?= base_url('master-suhu/tambah')?>" class="btn btn-md btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i>Tambah</a>
 
 	</div>
 

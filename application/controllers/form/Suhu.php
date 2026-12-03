@@ -36,40 +36,40 @@ class Suhu extends MY_Controller
 
 	public function index()
 	{
-		$this->load->library('pagination');
+		// Jumlah data per halaman
+		$per_page = 10;
 
-		$tanggal = trim(
-			$this->input->get('tanggal', TRUE) ?? ''
-		);
+		// Ambil parameter halaman dan filter tanggal
+		$page = max(1, (int) $this->input->get('page'));
+		$tanggal = $this->input->get('tanggal', TRUE);
+		$tanggal = !empty($tanggal) ? $tanggal : '';
 
-		$config['base_url'] = base_url('suhu/index');
+		// Hitung total data berdasarkan plant dan filter tanggal
+		$total_rows = $this->suhu_model->count_suhu_by_plant($tanggal);
 
-		$config['total_rows'] =
-			$this->suhu_model->count_suhu_by_plant($tanggal);
+		// Hitung jumlah halaman
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
 
-		$config['per_page'] = 10;
-		$config['uri_segment'] = 3;
-		$config['reuse_query_string'] = TRUE;
-		$config['use_page_numbers'] = FALSE;
+		// Pastikan halaman tidak melebihi jumlah halaman
+		$page = min($page, $total_pages);
 
-		$this->pagination->initialize($config);
+		// Hitung posisi awal data
+		$offset = ($page - 1) * $per_page;
 
-		$start = (int) $this->uri->segment(3, 0);
-
-		$data = [
+		$data = array(
 			'suhu' => $this->suhu_model->get_data_by_plant(
-				$config['per_page'],
-				$start,
+				$per_page,
+				$offset,
 				$tanggal
 			),
-
-			'pagination' => $this->pagination->create_links(),
-			'start' => $start,
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'filter_tanggal' => $tanggal
-		];
+		);
 
 		$this->active_nav = 'suhu';
-
 		$this->render('form/suhu/suhu', $data);
 	}
 

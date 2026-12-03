@@ -15,6 +15,7 @@ class Master_sanitasi extends CI_Controller
 
 	public function index()
 	{
+		$data['title']           = 'Data Master Sanitasi'; 
 		$data['master_sanitasi'] = $this->master_sanitasi_model->get_all();
 
 		$data['active_nav'] = 'master_sanitasi';

@@ -6,9 +6,9 @@
             <li class="breadcrumb-item">
                 <a href="<?= base_url('material')?>">
                     <i class="fas fa-arrow-left">
-                    </i> Daftar List Raw Material Bread Crumb</a>
+                    </i> Daftar List Raw Material</a>
                 </li>
-                <li class="breadcrumb-item active" aria-current="page">Add</li>
+                <li class="breadcrumb-item active" aria-current="page">Tambah</li>
             </ol>
         </nav>
         <div class="card shadow mb-4">

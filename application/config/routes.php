@@ -422,6 +422,7 @@ $route['kondisikerja/verifikasi_produksi/(:any)'] = 'form/kondisikerja/verifikas
 $route['kondisikerja/verifikasi_massal']['POST'] = 'form/kondisikerja/verifikasi_massal';
 
 $route['retain'] = 'form/retain';
+$route['retain/load_more'] = 'form/retain/load_more';
 $route['retain/tambah'] = 'form/retain/tambah';
 $route['retain/detail/(:any)'] = 'form/retain/detail/$1';
 $route['retain/edit/(:any)'] = 'form/retain/edit/$1';

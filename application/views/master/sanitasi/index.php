@@ -5,11 +5,7 @@
 			Master Sanitasi
 		</h1>
 
-		<a href="<?= base_url('master-sanitasi/tambah'); ?>"
-			class="btn btn-primary btn-sm shadow-sm">
-			<i class="fas fa-plus fa-sm text-white-50"></i>
-			Tambah Master
-		</a>
+		<a href="<?= base_url('master-sanitasi/tambah')?>" class="btn btn-md btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i>Tambah</a>
 	</div>
 
 	<?php if ($this->session->flashdata('success_msg')): ?>

@@ -22,7 +22,7 @@ class Master_chiller extends MY_Controller
             'master_chiller' => $this->master_chiller_model->get_all()
         ];
 
-        $this->active_nav = 'master-chiller';
+        $this->active_nav = 'master_chiller';
         $this->render('master/chiller/index', $data);
     }
 
@@ -48,7 +48,7 @@ class Master_chiller extends MY_Controller
             redirect('master-chiller');
         }
 
-        $this->active_nav = 'master-chiller';
+        $this->active_nav = 'master_chiller';
         $this->render('master/chiller/tambah');
     }
 
@@ -86,7 +86,7 @@ class Master_chiller extends MY_Controller
             redirect('master-chiller');
         }
 
-        $this->active_nav = 'master-chiller';
+        $this->active_nav = 'master_chiller';
         $this->render('master/chiller/edit', $data);
     }
 

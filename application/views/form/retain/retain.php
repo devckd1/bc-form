@@ -109,9 +109,18 @@
 
 			<?php endif; ?>
 			<hr>
+
 			<div class="table-responsive">
 				<form action="<?= base_url('retain/cetak') ?>" method="post" id="form_cetak_pdf">
-					<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+					<div id="retainLoading" class="retain-loading">
+						<div class="retain-loading-content">
+							<div class="spinner-border text-primary" role="status">
+								<span class="visually-hidden">Loading...</span>
+							</div>
+							<div class="mt-2">Memuat data Retain...</div>
+						</div>
+					</div>
+					<table class="table table-bordered" id="tableRetain" width="100%" cellspacing="0">
 						<thead>
 							<tr>
 								<th width="30px" class="text-center">
@@ -127,65 +136,75 @@
 								<th class="text-center">Action</th>
 							</tr>
 						</thead>
-						<tbody>
-							<?php
-							$no = (int) ($start ?? 0) + 1;
-							foreach ($retain as $val) {
-								$datetime = new datetime($val->date);
-								$datetime = $datetime->format('d-m-Y');
-								$bb = new datetime($val->best_before);
-								$bb = $bb->format('d-m-Y');
-							?>
-								<tr>
-									<td class="text-center"><input type="checkbox" name="checkbox[]" value="<?= $val->uuid ?>" class="select_row"></td>
-									<td class="text-center"><?= $no; ?></td>
-									<td><?= $datetime; ?></td>
-									<td><?= $val->nama_plant; ?></td>
-									<td><?= $val->sample_type; ?></td>
-									<!-- <td><?= $val->deskripsi; ?></td>
-                                <td><?= $val->kode_produksi . " / " . $bb; ?></td> -->
-									<td class="text-center">
-										<?php
-										if ($val->status_spv == 0) {
-											echo '<span style="color: #99a3a4; font-weight: bold;">Created</span>';
-										} elseif ($val->status_spv == 1) {
-											echo '<span style="color: #28b463; font-weight: bold;">Verified</span>';
-										} elseif ($val->status_spv == 2) {
-											echo '<span style="color: red; font-weight: bold;">Revision</span>';
-										}
-										?>
-									</td>
-									<td class="text-center">
-										<?php if (in_array($tipe_user, [0, 1, 2, 4, 9])): ?>
-											<a href="<?= base_url('retain/edit/' . $val->uuid); ?>" class="btn btn-warning btn-icon-split">
-												<span class="text">Edit</span>
-											</a>
-										<?php endif; ?>
-										<a href="<?= base_url('retain/detail/' . $val->uuid); ?>"
-											data-url="<?= base_url('retain/detail/' . $val->uuid . '?popup=1'); ?>"
-											class="btn btn-success btn-icon-split btn-detail-retain">
-											<span class="text">Detail</span>
-										</a>
-										<?php if (in_array($tipe_user, [0, 1, 2, 9])&&
-											$val->status_spv != 1): ?>
-											<a href="<?= base_url('retain/status/' . $val->uuid); ?>" class="btn btn-info btn-icon-split">
-												<span class="text">Verifikasi</span>
-											</a>
-										<?php endif; ?>
-										<!--  <a href="<?= base_url('retain/delete/' . $val->uuid); ?>" class="btn btn-danger btn-icon-split" onclick="return confirm('Yakin ingin menghapus data ini?')">
-                                        <span class="text">Delete</span>
-                                    </a> -->
-									</td>
-								</tr>
-							<?php
-								$no++;
-							}
-							?>
+						<tbody id="loadMoreRows">
+							<?php foreach ($retain as $index => $val): ?>
+								<?php $this->load->view('form/retain/_row', [
+									'val' => $val,
+									'no' => (($current_page - 1) * $per_page) + $index + 1,
+									'tipe_user' => (int) $tipe_user
+								]); ?>
+							<?php endforeach; ?>
 						</tbody>
 					</table>
 					<input type="hidden" name="checkbox[]" id="selected_items">
 				</form>
 			</div>
+
+			<?php if ($total_rows > 0): ?>
+				<div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+
+					<small class="text-muted mb-2">
+						Menampilkan
+						<?= (($current_page - 1) * $per_page) + 1; ?>
+						sampai
+						<?= min($current_page * $per_page, $total_rows); ?>
+						dari <?= $total_rows; ?> data
+					</small>
+
+					<nav aria-label="Pagination Retain">
+						<ul class="pagination pagination-sm mb-2">
+
+							<!-- Sebelumnya -->
+							<li class="page-item <?= $current_page <= 1 ? 'disabled' : ''; ?>">
+								<a class="page-link"
+									href="<?= site_url('retain') . '?' . http_build_query([
+												'page' => $current_page - 1,
+												'tanggal' => $filter_tanggal
+											]); ?>">
+									Sebelumnya
+								</a>
+							</li>
+
+							<!-- Nomor halaman -->
+							<?php for ($i = 1; $i <= $total_pages; $i++): ?>
+								<li class="page-item <?= $i == $current_page ? 'active' : ''; ?>">
+									<a class="page-link"
+										href="<?= site_url('retain') . '?' . http_build_query([
+													'page' => $i,
+													'tanggal' => $filter_tanggal
+												]); ?>">
+										<?= $i; ?>
+									</a>
+								</li>
+							<?php endfor; ?>
+
+							<!-- Berikutnya -->
+							<li class="page-item <?= $current_page >= $total_pages ? 'disabled' : ''; ?>">
+								<a class="page-link"
+									href="<?= site_url('retain') . '?' . http_build_query([
+												'page' => $current_page + 1,
+												'tanggal' => $filter_tanggal
+											]); ?>">
+									Berikutnya
+								</a>
+							</li>
+
+						</ul>
+					</nav>
+
+				</div>
+			<?php endif; ?>
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>
@@ -223,6 +242,35 @@
 <style>
 	th {
 		background-color: #f8f9fc;
+	}
+
+	.retain-loading {
+		display: none;
+		position: fixed;
+		inset: 0;
+		background: rgba(255, 255, 255, 0.75);
+		z-index: 9999;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.retain-loading.show {
+		display: flex;
+	}
+
+	.retain-loading-content {
+		text-align: center;
+		background: #fff;
+		padding: 25px 35px;
+		border-radius: 10px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+		font-size: 14px;
+		color: #555;
+	}
+
+	.retain-loading .spinner-border {
+		width: 2.5rem;
+		height: 2.5rem;
 	}
 </style>
 <script>
@@ -273,12 +321,15 @@
 	});
 </script>
 <script>
-	document.getElementById('select_all').addEventListener('change', function() {
-		var checkboxes = document.querySelectorAll('.select_row');
-		checkboxes.forEach(function(checkbox) {
-			checkbox.checked = this.checked;
+	var selectAll = document.getElementById('select_all');
+	if (selectAll) {
+		selectAll.addEventListener('change', function() {
+			var checked = this.checked;
+			document.querySelectorAll('.select_row').forEach(function(checkbox) {
+				checkbox.checked = checked;
+			});
 		});
-	});
+	}
 
 	document.getElementById('form_cetak_pdf').addEventListener('submit', function(event) {
 		var selectedCheckboxes = document.querySelectorAll('.select_row:checked');
@@ -421,6 +472,34 @@
 					}
 
 				});
+
+			});
+
+		});
+
+	});
+</script>
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+
+		const loading = document.getElementById('retainLoading');
+
+		if (!loading) return;
+
+		document.querySelectorAll('.pagination .page-link').forEach(function(link) {
+
+			link.addEventListener('click', function(e) {
+
+				const parent = this.closest('.page-item');
+
+				// Abaikan tombol disabled
+				if (parent && parent.classList.contains('disabled')) {
+					e.preventDefault();
+					return;
+				}
+
+				// Tampilkan animasi loading
+				loading.classList.add('show');
 
 			});
 

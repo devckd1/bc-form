@@ -114,7 +114,17 @@
 
 			<hr>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+
+				<div id="suhuLoading" class="suhu-loading">
+					<div class="suhu-loading-content">
+						<div class="spinner-border text-primary" role="status">
+							<span class="sr-only">Loading...</span>
+						</div>
+						<div class="mt-2">Memuat data Pemeriksaan Suhu...</div>
+					</div>
+				</div>
+
+				<table class="table table-bordered" id="dataTableSuhu" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -129,7 +139,7 @@
 					</thead>
 					<tbody>
 						<?php
-						$no = (int) ($start ?? 0) + 1;
+						$no = (($current_page - 1) * $per_page) + 1;
 						foreach ($suhu as $val) {
 							$datetime = new datetime($val->date);
 							$datetime = $datetime->format('d-m-Y');
@@ -228,6 +238,91 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php if ($total_rows > 0): ?>
+				<div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+
+					<small class="text-muted mb-2">
+						Menampilkan
+						<?= (($current_page - 1) * $per_page) + 1; ?>
+						sampai
+						<?= min($current_page * $per_page, $total_rows); ?>
+						dari <?= $total_rows; ?> data
+					</small>
+
+					<nav aria-label="Pagination Pemeriksaan Suhu">
+						<ul class="pagination pagination-sm mb-2">
+
+							<!-- Sebelumnya -->
+							<li class="page-item <?= $current_page <= 1 ? 'disabled' : ''; ?>">
+								<a class="page-link" href="<?= site_url('suhu') . '?' . http_build_query([
+									'page' => max(1, $current_page - 1),
+									'tanggal' => $filter_tanggal
+								]); ?>">Sebelumnya</a>
+							</li>
+
+							<?php
+							// Tampilkan halaman pertama, sekitar halaman aktif, dan halaman terakhir.
+							$start_page = max(2, $current_page - 1);
+							$end_page = min($total_pages - 1, $current_page + 1);
+
+							if ($current_page <= 2) {
+								$end_page = min($total_pages - 1, 3);
+							}
+
+							if ($current_page >= $total_pages - 1) {
+								$start_page = max(2, $total_pages - 2);
+							}
+							?>
+
+							<!-- Halaman pertama -->
+							<li class="page-item <?= $current_page == 1 ? 'active' : ''; ?>">
+								<a class="page-link" href="<?= site_url('suhu') . '?' . http_build_query([
+									'page' => 1,
+									'tanggal' => $filter_tanggal
+								]); ?>">1</a>
+							</li>
+
+							<?php if ($start_page > 2): ?>
+								<li class="page-item disabled"><span class="page-link">...</span></li>
+							<?php endif; ?>
+
+							<?php for ($i = $start_page; $i <= $end_page; $i++): ?>
+								<li class="page-item <?= $i == $current_page ? 'active' : ''; ?>">
+									<a class="page-link" href="<?= site_url('suhu') . '?' . http_build_query([
+										'page' => $i,
+										'tanggal' => $filter_tanggal
+									]); ?>"><?= $i; ?></a>
+								</li>
+							<?php endfor; ?>
+
+							<?php if ($end_page < $total_pages - 1): ?>
+								<li class="page-item disabled"><span class="page-link">...</span></li>
+							<?php endif; ?>
+
+							<?php if ($total_pages > 1): ?>
+								<li class="page-item <?= $current_page == $total_pages ? 'active' : ''; ?>">
+									<a class="page-link" href="<?= site_url('suhu') . '?' . http_build_query([
+										'page' => $total_pages,
+										'tanggal' => $filter_tanggal
+									]); ?>"><?= $total_pages; ?></a>
+								</li>
+							<?php endif; ?>
+
+							<!-- Selanjutnya -->
+							<li class="page-item <?= $current_page >= $total_pages ? 'disabled' : ''; ?>">
+								<a class="page-link" href="<?= site_url('suhu') . '?' . http_build_query([
+									'page' => min($total_pages, $current_page + 1),
+									'tanggal' => $filter_tanggal
+								]); ?>">Selanjutnya</a>
+							</li>
+
+						</ul>
+					</nav>
+
+				</div>
+			<?php endif; ?>
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<hr>
 				<?php
@@ -293,6 +388,34 @@
 <style>
 	th {
 		background-color: #f8f9fc;
+	}
+
+
+	.suhu-loading {
+		display: none;
+		position: fixed;
+		inset: 0;
+		background: rgba(255, 255, 255, 0.75);
+		z-index: 9999;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.suhu-loading.show {
+		display: flex;
+	}
+
+	.suhu-loading-content {
+		background: #fff;
+		padding: 25px 35px;
+		border-radius: 10px;
+		box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
+		text-align: center;
+	}
+
+	.suhu-loading .spinner-border {
+		width: 2.5rem;
+		height: 2.5rem;
 	}
 </style>
 <script>
@@ -472,6 +595,32 @@
                 </div>
             `);
 			}
+		});
+
+	});
+
+
+	document.addEventListener('DOMContentLoaded', function() {
+
+		const loading = document.getElementById('suhuLoading');
+
+		if (!loading) return;
+
+		document.querySelectorAll('.pagination .page-link').forEach(function(link) {
+
+			link.addEventListener('click', function(e) {
+
+				const parent = this.closest('.page-item');
+
+				if (parent && parent.classList.contains('disabled')) {
+					e.preventDefault();
+					return;
+				}
+
+				loading.classList.add('show');
+
+			});
+
 		});
 
 	});

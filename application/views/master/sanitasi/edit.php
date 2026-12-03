@@ -4,13 +4,18 @@
 		<h1 class="h3 mb-0 text-gray-800">
 			Edit Master Sanitasi
 		</h1>
-
-		<a href="<?= base_url('master-sanitasi'); ?>"
-			class="btn btn-secondary btn-sm">
-			<i class="fas fa-arrow-left"></i>
-			Kembali
-		</a>
 	</div>
+
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="<?= base_url('master-sanitasi') ?>">
+					<i class="fas fa-arrow-left">
+					</i> Daftar Master Sanitasi</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page">Edit</li>
+		</ol>
+	</nav>
 
 	<div class="card shadow mb-4">
 
@@ -99,3 +104,8 @@
 	</div>
 
 </div>
+<style type="text/css">
+	.breadcrumb {
+		background-color: #2E86C1;
+	}
+</style>

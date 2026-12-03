@@ -1,20 +1,21 @@
 <div class="container-fluid">
 
 	<div class="d-sm-flex align-items-center justify-content-between mb-4">
-
 		<h1 class="h3 mb-0 text-gray-800">
 			Tambah Master Data Suhu
 		</h1>
-
-		<a href="<?= base_url('master-suhu'); ?>"
-			class="btn btn-secondary btn-sm">
-
-			<i class="fas fa-arrow-left mr-1"></i>
-			Kembali
-
-		</a>
-
 	</div>
+
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="<?= base_url('master-suhu') ?>">
+					<i class="fas fa-arrow-left">
+					</i> Daftar Master Data Suhu</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page">Tambah</li>
+		</ol>
+	</nav>
 
 	<div class="card shadow">
 
@@ -115,23 +116,18 @@
 
 			<hr>
 
-			<div class="text-right">
-
-				<a href="<?= base_url('master-suhu'); ?>"
-					class="btn btn-secondary">
-
-					Batal
-
-				</a>
-
+			<div class="text-left">
 				<button type="submit"
-					class="btn btn-primary">
+					class="btn btn-success">
 
 					<i class="fas fa-save mr-1"></i>
 					Simpan
 
 				</button>
-
+				<a href="<?= base_url('master-suhu'); ?>"
+					class="btn btn-danger">
+					Batal
+				</a>
 			</div>
 
 			<?= form_close(); ?>
@@ -141,3 +137,8 @@
 	</div>
 
 </div>
+<style type="text/css">
+	.breadcrumb {
+		background-color: #2E86C1;
+	}
+</style>

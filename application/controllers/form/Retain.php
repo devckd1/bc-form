@@ -23,70 +23,106 @@ class Retain extends MY_Controller
 		}
 	}
 
+
 	public function index()
 	{
-		$this->load->library('pagination');
+		$per_page = 10;
 
-		$tanggal = trim(
-			$this->input->get('tanggal', TRUE) ?? ''
-		);
+		// Ambil parameter halaman dan filter tanggal
+		$page = max(1, (int) $this->input->get('page'));
+		$tanggal = trim((string) ($this->input->get('tanggal', TRUE) ?? ''));
 
-		$config['base_url'] = base_url('retain/index');
+		// Hitung total data sesuai plant dan filter tanggal
+		$total_rows = $this->retain_model->count_retain_by_plant($tanggal);
 
-		$config['total_rows'] =
-			$this->retain_model->count_retain_by_plant($tanggal);
+		// Hitung jumlah halaman
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
 
-		$config['per_page'] = 10;
-		$config['uri_segment'] = 3;
-		$config['reuse_query_string'] = TRUE;
-		$config['use_page_numbers'] = FALSE;
+		// Pastikan halaman tidak melebihi jumlah halaman
+		$page = min($page, $total_pages);
 
-		$this->pagination->initialize($config);
-
-		$start = (int) $this->uri->segment(3, 0);
+		// Hitung posisi awal data
+		$offset = ($page - 1) * $per_page;
 
 		$data = [
 			'retain' => $this->retain_model->get_data_by_plant(
-				$config['per_page'],
-				$start,
+				$per_page,
+				$offset,
 				$tanggal
 			),
-
-			'pagination' => $this->pagination->create_links(),
-			'start' => $start,
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'filter_tanggal' => $tanggal
 		];
 
 		$this->active_nav = 'retain';
-
 		$this->render('form/retain/retain', $data);
 	}
 
+	/** Endpoint AJAX untuk mengambil batch data Retain berikutnya. */
+	public function load_more()
+	{
+		$this->load->library('load_more');
+		$request = $this->load_more->get_request(10, 10);
+		$tanggal = trim((string) ($this->input->get('date', TRUE) ?? ''));
+
+		// Query model tetap menerapkan filter plant dan is_audit = 0.
+		$rows = $this->retain_model->get_data_by_plant(
+			$request['limit'] + 1,
+			$request['offset'],
+			$tanggal
+		);
+
+		$has_more = count($rows) > $request['limit'];
+		if ($has_more) {
+			array_pop($rows);
+		}
+
+		$html = '';
+		$tipe_user = (int) $this->session->userdata('tipe_user');
+		foreach ($rows as $index => $val) {
+			$html .= $this->load->view('form/retain/_row', [
+				'val' => $val,
+				'no' => $request['offset'] + $index + 1,
+				'tipe_user' => $tipe_user
+			], TRUE);
+		}
+
+		return $this->load_more->json([
+			'success' => true,
+			'html' => $html,
+			'has_more' => $has_more,
+			'next_offset' => $request['offset'] + count($rows)
+		]);
+	}
+
 	public function detail($uuid)
-{
-    $retain = $this->retain_model->get_qc_by_uuid($uuid);
+	{
+		$retain = $this->retain_model->get_qc_by_uuid($uuid);
 
-    if (!$retain) {
-        show_404();
-        return;
-    }
+		if (!$retain) {
+			show_404();
+			return;
+		}
 
-    $is_popup = $this->input->get('popup') == '1';
+		$is_popup = $this->input->get('popup') == '1';
 
-    $data = [
-        'retain'    => $retain,
-        'mode'      => 'qc',
-        'is_popup'  => $is_popup
-    ];
+		$data = [
+			'retain'    => $retain,
+			'mode'      => 'qc',
+			'is_popup'  => $is_popup
+		];
 
-    $this->active_nav = 'retain';
+		$this->active_nav = 'retain';
 
-    if ($is_popup) {
-        $this->load->view('form/retain/retain-detail', $data);
-    } else {
-        $this->render('form/retain/retain-detail', $data);
-    }
-}
+		if ($is_popup) {
+			$this->load->view('form/retain/retain-detail', $data);
+		} else {
+			$this->render('form/retain/retain-detail', $data);
+		}
+	}
 
 	public function tambah()
 	{

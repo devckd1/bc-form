@@ -260,6 +260,7 @@ class Retain_model extends CI_Model
 	public function get_all()
 	{
 		$this->db->order_by('a.created_at', 'DESC');
+		$this->db->order_by('a.uuid', 'DESC');
 		$this->db->select('a.*, b.plant');
 		$this->db->from('retain a');
 		$this->db->join('plant b', 'a.plant=b.uuid', 'left');

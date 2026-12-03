@@ -18,7 +18,7 @@ class Master_suhu extends MY_Controller
 		}
 
 		// Master Data hanya untuk tipe_user 0
-		if ((int) $this->session->userdata('tipe_user') !== 0) {
+		if (!in_array((int) $this->session->userdata('tipe_user'), [0, 2, 9])) {
 			show_error('Anda tidak memiliki akses ke halaman ini.', 403);
 		}
 	}
