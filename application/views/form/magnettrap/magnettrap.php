@@ -96,12 +96,12 @@
 					<?php endif; ?>
 
 					<button
-						type="button"
-						id="resetFilterMagnetTrap"
-						class="btn btn-secondary ml-2 mb-2">
-						<i class="fas fa-sync-alt mr-1"></i>
-						Reset
-					</button>
+						type=" button"
+								id="resetFilterMagnetTrap"
+								class="btn btn-secondary ml-2 mb-2">
+								<i class="fas fa-sync-alt mr-1"></i>
+								Reset
+						</button>
 
 				</form>
 
@@ -283,32 +283,100 @@
 							dari <?= $total_rows; ?> data
 						</small>
 
+
 						<nav aria-label="Pagination Magnet Trap">
 							<ul class="pagination pagination-sm mb-2">
+
+								<!-- Sebelumnya -->
 								<li class="page-item <?= $current_page <= 1 ? 'disabled' : ''; ?>">
-									<a class="page-link"
-										href="<?= base_url('magnettrap?page=' . ($current_page - 1)); ?>">
+									<a class="page-link" href="<?= site_url('magnettrap') . '?' . http_build_query([
+																	'page' => max(1, $current_page - 1),
+																	'tanggal' => $filter_tanggal,
+																	'shift' => $filter_shift
+																]); ?>">
 										Sebelumnya
 									</a>
 								</li>
 
-								<?php for ($i = 1; $i <= $total_pages; $i++): ?>
+								<?php
+								// Tampilkan halaman pertama, sekitar halaman aktif, dan halaman terakhir.
+								$start_page = max(2, $current_page - 1);
+								$end_page = min($total_pages - 1, $current_page + 1);
+
+								if ($current_page <= 2) {
+									$end_page = min($total_pages - 1, 3);
+								}
+
+								if ($current_page >= $total_pages - 1) {
+									$start_page = max(2, $total_pages - 2);
+								}
+								?>
+
+								<!-- Halaman pertama -->
+								<li class="page-item <?= $current_page == 1 ? 'active' : ''; ?>">
+									<a class="page-link" href="<?= site_url('magnettrap') . '?' . http_build_query([
+																	'page' => 1,
+																	'tanggal' => $filter_tanggal,
+																	'shift' => $filter_shift
+																]); ?>">
+										1
+									</a>
+								</li>
+
+								<!-- Titik-titik sebelum halaman aktif -->
+								<?php if ($start_page > 2): ?>
+									<li class="page-item disabled">
+										<span class="page-link">...</span>
+									</li>
+								<?php endif; ?>
+
+								<!-- Halaman sekitar halaman aktif -->
+								<?php for ($i = $start_page; $i <= $end_page; $i++): ?>
 									<li class="page-item <?= $i == $current_page ? 'active' : ''; ?>">
-										<a class="page-link"
-											href="<?= base_url('magnettrap?page=' . $i); ?>">
+										<a class="page-link" href="<?= site_url('magnettrap') . '?' . http_build_query([
+																		'page' => $i,
+																		'tanggal' => $filter_tanggal,
+																		'shift' => $filter_shift
+																	]); ?>">
 											<?= $i; ?>
 										</a>
 									</li>
 								<?php endfor; ?>
 
+								<!-- Titik-titik setelah halaman aktif -->
+								<?php if ($end_page < $total_pages - 1): ?>
+									<li class="page-item disabled">
+										<span class="page-link">...</span>
+									</li>
+								<?php endif; ?>
+
+								<!-- Halaman terakhir -->
+								<?php if ($total_pages > 1): ?>
+									<li class="page-item <?= $current_page == $total_pages ? 'active' : ''; ?>">
+										<a class="page-link" href="<?= site_url('magnettrap') . '?' . http_build_query([
+																		'page' => $total_pages,
+																		'tanggal' => $filter_tanggal,
+																		'shift' => $filter_shift
+																	]); ?>">
+											<?= $total_pages; ?>
+										</a>
+									</li>
+								<?php endif; ?>
+
+								<!-- Selanjutnya -->
 								<li class="page-item <?= $current_page >= $total_pages ? 'disabled' : ''; ?>">
-									<a class="page-link"
-										href="<?= base_url('magnettrap?page=' . ($current_page + 1)); ?>">
-										Berikutnya
+									<a class="page-link" href="<?= site_url('magnettrap') . '?' . http_build_query([
+																	'page' => min($total_pages, $current_page + 1),
+																	'tanggal' => $filter_tanggal,
+																	'shift' => $filter_shift
+																]); ?>">
+										Selanjutnya
 									</a>
 								</li>
+
 							</ul>
 						</nav>
+
 					</div>
 				<?php endif; ?>
 			</div>
