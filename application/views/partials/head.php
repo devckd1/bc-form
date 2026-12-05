@@ -198,7 +198,8 @@
 							<?php endif; ?>
 
 							<?php if ($isSuperadmin || $plant_uuid == $cikande_uuid): ?>
-								<a class="collapse-item <?= $active_nav == 'produksi' ? 'active' : ''; ?>" href="<?= base_url('produksi') ?>">Verifikasi Proses Produksi</a>
+								<!-- <a class="collapse-item <?= $active_nav == 'produksi' ? 'active' : ''; ?>" href="<?= base_url('produksi') ?>">Verifikasi Proses Produksi</a> -->
+								 <a class="collapse-item <?= $active_nav == 'proses' ? 'active' : ''; ?>" href="<?= base_url('proses') ?>">Verifikasi Proses Produksi</a>
 							<?php endif; ?>
 
 							<a class="collapse-item <?= $active_nav == 'ketidaksesuaian' ? 'active' : ''; ?>" href="<?= base_url('ketidaksesuaian') ?>">Ketidaksesuaian Produk</a>

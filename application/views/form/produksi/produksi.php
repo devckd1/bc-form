@@ -161,7 +161,7 @@
 						<?php if (!empty($produksi)): ?>
 							<?php
 							$page = (int) $this->input->get('per_page');
-							$no = $page + 1;
+							$no = (int) ($start ?? 0) + 1;
 							foreach ($produksi as $val):
 								$datetime = new DateTime($val->date);
 								$datetime = $datetime->format('d-m-Y');
@@ -254,10 +254,11 @@
 				</table>
 			</div>
 
-			<div class="mt-3 text-center">
-				<?= isset($pagination) ? $pagination : ''; ?>
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
+
 			</div>
-		</div>
 		<!-- Export Excel & Cetak PDF -->
 		<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 

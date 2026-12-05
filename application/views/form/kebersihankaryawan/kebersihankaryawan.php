@@ -145,6 +145,7 @@
 						</tr>
 					</tbody>
 				</table>
+
 				<table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 30%; text-align: center; font-family: Arial, sans-serif; font-size: 14px;">
 					<thead style="background-color: #f2f2f2;">
 						<tr>
@@ -170,7 +171,7 @@
 
 			<br>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_kebersihankaryawan" width="100%" cellspacing="0">
 					<thead class="text-center">
 						<tr>
 							<th width="20px" class="text-center" rowspan="2">No</th>
@@ -308,6 +309,9 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>

@@ -124,7 +124,7 @@
 			<?php endif; ?>
 			<hr>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_pecahbelah" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<!-- <th width="20px" class="text-center" rowspan="2">No</th>
@@ -291,6 +291,10 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>

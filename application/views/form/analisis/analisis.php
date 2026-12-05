@@ -122,7 +122,7 @@ function tampilkan_analisis($kode)
 			<hr>
 
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_analisis" width="100%" cellspacing="0">
 					<thead class="text-center">
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -246,6 +246,10 @@ function tampilkan_analisis($kode)
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<!-- Cetak PDF -->
 			<?php if ($boleh_verifikasi): ?>

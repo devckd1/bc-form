@@ -127,7 +127,7 @@
 			<?php endif; ?>
 			<hr>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_sensori" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -249,6 +249,10 @@
 
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>
@@ -374,7 +378,7 @@
             </div>
             <hr>
             <div class="table-responsive">
-                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <table class="table table-bordered" id="dataTable_sensori_detail" width="100%" cellspacing="0">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -396,7 +400,7 @@
 
                     <tbody>
                         <?php
-						$no = 1;
+						$no = (int) ($start ?? 0) + 1;
 						foreach ($sensori as $val):
 							$tanggalFormatted = (new DateTime($val->date))->format('d-m-Y');
 							$produkList = json_decode($val->produk, true);
@@ -466,7 +470,9 @@
 
 <script>
 	$(document).ready(function() {
-		$('#dataTable').DataTable({
+		$('#dataTable_sensori').DataTable({
+				paging: false,
+				info: false,
 			responsive: true,
 			autoWidth: false
 		});

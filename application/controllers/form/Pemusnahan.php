@@ -28,8 +28,6 @@ class Pemusnahan extends MY_Controller
 
 		$tanggal = trim($this->input->get('tanggal', TRUE) ?? '');
 		$limit = 10;
-		$start = (int) ($this->input->get('per_page', TRUE) ?? 0);
-
 		// Validasi format tanggal
 		if (!empty($tanggal)) {
 			$date = DateTime::createFromFormat('Y-m-d', $tanggal);
@@ -62,7 +60,12 @@ class Pemusnahan extends MY_Controller
 		$config['cur_tag_close'] = '</span></li>';
 		$config['attributes'] = ['class' => 'page-link'];
 
-		$this->pagination->initialize($config);
+		$per_page = (int) $config['per_page'];
+		$total_rows = (int) $config['total_rows'];
+		$page = max(1, (int) $this->input->get('page'));
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
 
 		$data = [
 			'pemusnahan' => $this->pemusnahan_model->get_data_by_plant(
@@ -70,7 +73,10 @@ class Pemusnahan extends MY_Controller
 				$start,
 				$tanggal
 			),
-			'pagination' => $this->pagination->create_links(),
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'start' => $start,
 			'tanggal' => $tanggal
 		];

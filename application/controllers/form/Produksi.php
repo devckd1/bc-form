@@ -59,12 +59,17 @@ class Produksi extends MY_Controller
 		$config['cur_tag_open'] = '<li class="page-item active"><span class="page-link">';
 		$config['cur_tag_close'] = '</span></li>';
 
-		$this->pagination->initialize($config);
+		$per_page = (int) $config['per_page'];
+		$total_rows = (int) $config['total_rows'];
+		$page = max(1, (int) $this->input->get('page'));
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
 
-		$page = (int) $this->input->get('per_page');
-		$start = max(0, $page);
+		$start = ($page - 1) * $per_page;
 
 		$data = [
+			'start' => $start,
 			'produksi' => $this->produksi_model->get_data_by_plant_paginated(
 				$plant,
 				$config['per_page'],
@@ -73,7 +78,10 @@ class Produksi extends MY_Controller
 				$tanggal,
 				$shift
 			),
-			'pagination' => $this->pagination->create_links(),
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'keyword' => $keyword,
 			'filter_tanggal' => $tanggal,
 			'filter_shift' => $shift

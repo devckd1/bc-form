@@ -37,7 +37,7 @@
 
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <table class="table table-bordered table-hover" id="dataTable_keluhan_pelanggan" width="100%" cellspacing="0">
                     <thead class="text-center">
                         <tr>
                             <th>No</th>
@@ -55,7 +55,7 @@
 
                     <tbody>
                         <?php if (!empty($keluhan)) : ?>
-                            <?php $no = 1; ?>
+                            <?php $no = (int) ($start ?? 0) + 1; ?>
                             <?php foreach ($keluhan as $row) : ?>
                                 <tr>
                                     <td class="text-center"><?= $no++; ?></td>
@@ -105,6 +105,10 @@
                     </tbody>
                 </table>
             </div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
         </div>
     </div>
 
@@ -112,7 +116,9 @@
 
 <script>
     $(document).ready(function() {
-        $('#dataTable').DataTable({
+        $('#dataTable_keluhan_pelanggan').DataTable({
+				paging: false,
+				info: false,
             order: [],
             pageLength: 10,
             responsive: true,

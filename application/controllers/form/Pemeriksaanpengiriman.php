@@ -44,14 +44,22 @@ class Pemeriksaanpengiriman extends MY_Controller
 		$config['reuse_query_string'] = true;
 		$config['use_page_numbers'] = false;
 
-		$this->pagination->initialize($config);
+		$per_page = (int) $config['per_page'];
+		$total_rows = (int) $config['total_rows'];
+		$page = max(1, (int) $this->input->get('page'));
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
 
-		$start = (int) $this->uri->segment(3, 0);
+		$start = ($page - 1) * $per_page;
 
 		$data = [
 			'pemeriksaanpengiriman' => $this->pemeriksaanpengiriman_model
 				->get_data_by_plant($config['per_page'], $start, $tanggal),
-			'pagination' => $this->pagination->create_links(),
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'start' => $start,
 			'filter_tanggal' => $tanggal
 		];

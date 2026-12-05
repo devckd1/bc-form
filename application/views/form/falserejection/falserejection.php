@@ -102,7 +102,7 @@
 
 			<div class="table-responsive">
 
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_falserejection" width="100%" cellspacing="0">
 
 					<thead class="text-center">
 						<tr>
@@ -217,11 +217,9 @@
 
 			</div>
 
-			<?php if (isset($pagination)): ?>
-				<div class="mt-3">
-					<?= $pagination; ?>
-				</div>
-			<?php endif; ?>
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<?php if ($boleh_verifikasi): ?>
 

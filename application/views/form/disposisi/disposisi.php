@@ -100,7 +100,7 @@
 			<hr>
 			<div class="table-responsive">
 				<form action="<?= base_url('disposisi/cetak') ?>" method="post" id="form_cetak_pdf">
-					<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+					<table class="table table-bordered" id="dataTable_disposisi" width="100%" cellspacing="0">
 						<thead class="text-center">
 							<tr>
 								<th width="30px" class="text-center">
@@ -195,6 +195,10 @@
 					<input type="hidden" name="checkbox[]" id="selected_items">
 				</form>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>

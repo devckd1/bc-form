@@ -25,9 +25,27 @@ class Penerimaankemasan extends MY_Controller
 
 	public function index()
 	{
-		$data = array(
-			'penerimaankemasan' => $this->penerimaankemasan_model->get_data_by_plant()
-		);
+		$tanggal = trim((string) ($this->input->get('tanggal', TRUE) ?? ''));
+		$per_page = 10;
+		$page = max(1, (int) $this->input->get('page'));
+		$total_rows = $this->penerimaankemasan_model->count_data_by_plant($tanggal);
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
+
+		$data = [
+			'penerimaankemasan' => $this->penerimaankemasan_model->get_data_by_plant(
+				$per_page,
+				$start,
+				$tanggal
+			),
+			'start' => $start,
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
+			'filter_tanggal' => $tanggal
+		];
 
 		$this->active_nav = 'penerimaankemasan';
 		$this->render('form/penerimaankemasan/penerimaankemasan', $data);

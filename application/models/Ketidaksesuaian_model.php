@@ -271,16 +271,36 @@ class Ketidaksesuaian_model extends CI_Model {
 		return $data_ketidaksesuaian; 
 	}
 
-	public function get_data_by_plant()
+	function get_data_by_plant($limit = null, $start = 0)
 	{
+		$this->db->from('ketidaksesuaian');
+		$this->apply_plant_filter();
+
 		$this->db->order_by('created_at', 'DESC');
+
+		if ($limit !== null) {
+			$this->db->limit((int) $limit, (int) $start);
+		}
+
+		return $this->db->get()->result();
+	}
+
+	public function count_data_by_plant()
+	{
+		$this->db->from('ketidaksesuaian');
+		$this->apply_plant_filter();
+
+		return (int) $this->db->count_all_results();
+	}
+
+	private function apply_plant_filter()
+	{
 		$plant = $this->session->userdata('plant');
 		$type_user = $this->session->userdata('tipe_user');
 
-		if ($type_user == 9 || $type_user == 1) {
-			return $this->db->get('ketidaksesuaian')->result();
+		if ($type_user != 9 && $type_user != 1) {
+			$this->db->where('plant', $plant);
 		}
-		return $this->db->get_where('ketidaksesuaian', ['plant' => $plant])->result();
 	}
 
 	public function delete_by_uuid($uuid)
