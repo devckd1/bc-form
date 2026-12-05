@@ -226,11 +226,9 @@ $filter_shift = $filter_shift ?? '';
 
 			</div>
 
-			<?php if (!empty($pagination)): ?>
-				<div class="mt-3">
-					<?= $pagination; ?>
-				</div>
-			<?php endif; ?>
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<div class="text-muted small text-center mb-3">
 				Menampilkan <?= count($pemeriksaanchemical); ?> data

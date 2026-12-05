@@ -124,7 +124,7 @@
 			<!-- Table -->
 			<div class="table-responsive">
 				<table class="table table-bordered"
-					id="dataTable"
+					id="dataTable_kebersihanruang"
 					width="100%"
 					cellspacing="0">
 
@@ -259,6 +259,10 @@
 
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 
 				<br>
@@ -336,8 +340,8 @@
 	$(document).ready(function() {
 
 		// destroy kalau sudah pernah init
-		if ($.fn.DataTable.isDataTable('#dataTable')) {
-			$('#dataTable').DataTable().destroy();
+		if ($.fn.DataTable.isDataTable('#dataTable_kebersihanruang')) {
+			$('#dataTable_kebersihanruang').DataTable().destroy();
 		}
 
 		var kondisiMap = {
@@ -350,7 +354,9 @@
 			'6': 'Pertumbuhan mikroorganisme (jamur/bau busuk)'
 		};
 
-		var table = $('#dataTable').DataTable({
+		var table = $('#dataTable_kebersihanruang').DataTable({
+				paging: false,
+				info: false,
 			pageLength: 10,
 			lengthMenu: [
 				[10, 25, 50, 100],
@@ -359,7 +365,7 @@
 			ordering: false
 		});
 
-		$('#dataTable tbody').on('click', '.view-detail', function() {
+		$('#dataTable_kebersihanruang tbody').on('click', '.view-detail', function() {
 
 			var tr = $(this).closest('tr');
 			var row = table.row(tr);

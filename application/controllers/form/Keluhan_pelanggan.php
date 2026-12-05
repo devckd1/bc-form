@@ -22,8 +22,23 @@ class Keluhan_pelanggan extends MY_Controller
 	 */
 	public function index()
 	{
+		$per_page = 10;
+		$page = max(1, (int) $this->input->get('page'));
+		$total_rows = $this->keluhan_model->count_data_by_plant();
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
+
 		$data = [
-			'keluhan' => $this->keluhan_model->get_data_by_plant()
+			'keluhan' => $this->keluhan_model->get_data_by_plant(
+				$per_page,
+				$start
+			),
+			'start' => $start,
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages
 		];
 
 		$this->active_nav = 'keluhan-pelanggan';

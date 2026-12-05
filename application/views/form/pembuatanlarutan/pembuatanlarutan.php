@@ -233,11 +233,9 @@
 
 			</div>
 
-			<?php if (!empty($pagination)): ?>
-				<div class="mt-3">
-					<?= $pagination; ?>
-				</div>
-			<?php endif; ?>
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<div class="text-center text-muted small mb-3">
 				Menampilkan <?= count($pembuatanlarutan); ?> data

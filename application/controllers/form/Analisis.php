@@ -57,9 +57,14 @@ class Analisis extends MY_Controller
 		$config['num_tag_close'] = '</li>';
 		$config['attributes'] = ['class' => 'page-link'];
 
-		$this->pagination->initialize($config);
+		$per_page = (int) $config['per_page'];
+		$total_rows = (int) $config['total_rows'];
+		$page = max(1, (int) $this->input->get('page'));
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
 
-		$start = (int) $this->uri->segment(3, 0);
+		$start = ($page - 1) * $per_page;
 
 		$data = [
 			'analisis' => $this->analisis_model->get_data_by_plant_pagination(
@@ -67,7 +72,10 @@ class Analisis extends MY_Controller
 				$start,
 				$filter_tanggal
 			),
-			'pagination' => $this->pagination->create_links(),
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'start' => $start,
 			'filter_tanggal' => $filter_tanggal
 		];

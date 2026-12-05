@@ -32,7 +32,7 @@
 			</div>
 			<hr>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_ketidaksesuaian" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -47,7 +47,7 @@
 					</thead>
 					<tbody>
 						<?php
-						$no = 1;
+						$no = (int) ($start ?? 0) + 1;
 						foreach ($ketidaksesuaian as $val) {
 							$datetime = new datetime($val->date);
 							$datetime = $datetime->format('d-m-Y');
@@ -89,6 +89,10 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 		</div>
 	</div>
 </div>

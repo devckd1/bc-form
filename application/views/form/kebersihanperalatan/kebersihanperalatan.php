@@ -122,7 +122,7 @@
 
 			<div class="table-responsive">
 				<table class="table table-bordered"
-					id="dataTable"
+					id="dataTable_kebersihanperalatan"
 					width="100%"
 					cellspacing="0">
 
@@ -239,6 +239,10 @@
 
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>
@@ -289,7 +293,9 @@
 <script>
 	$(document).ready(function() {
 
-		$('#dataTable').DataTable({
+		$('#dataTable_kebersihanperalatan').DataTable({
+				paging: false,
+				info: false,
 			"pageLength": 10,
 			"lengthMenu": [
 				[10, 25, 50, 100],

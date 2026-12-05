@@ -138,7 +138,7 @@ $filter_shift = $filter_shift ?? '';
 			<div class="table-responsive">
 				<form action="<?= base_url('loading/cetak') ?>" method="post" id="form_cetak_pdf">
 
-					<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+					<table class="table table-bordered" id="dataTable_loading" width="100%" cellspacing="0">
 						<thead>
 							<tr>
 								<th width="30px" class="text-center">
@@ -279,6 +279,10 @@ $filter_shift = $filter_shift ?? '';
 					<input type="hidden" name="checkbox[]" id="selected_items">
 				</form>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>

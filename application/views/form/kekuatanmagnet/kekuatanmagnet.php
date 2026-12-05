@@ -110,7 +110,7 @@
 
 			<!-- TABEL -->
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_kekuatanmagnet" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -217,6 +217,10 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<!-- CETAK PDF -->
 			<?php if ($boleh_verifikasi): ?>

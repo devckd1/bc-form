@@ -137,7 +137,7 @@
 
 			<hr>
 			<div class="table-responsive">
-				<table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+				<table class="table table-bordered" id="dataTable_proses" width="100%" cellspacing="0">
 					<thead>
 						<tr>
 							<th width="20px" class="text-center">No</th>
@@ -166,7 +166,7 @@
 								<td><?= $val->nama_produk; ?></td>
 								<td class="text-center">
 									<?php
-									$data = json_decode($val->proses_produksi, true);
+									$data = json_decode($val->proses_produksi ?? '{}', true);
 
 									// Get the kode_produksi array
 									$kodeList = $data['dough_mixing']['kode_produksi'] ?? [];
@@ -258,6 +258,10 @@
 				</table>
 				</form>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 			<?php if (in_array($tipe_user, [0, 1, 2, 9])): ?>
 				<br>
 				<hr>

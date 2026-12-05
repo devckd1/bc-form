@@ -31,13 +31,18 @@ class Chiller extends MY_Controller
 
 		$config['base_url'] = base_url('chiller/index');
 		$config['total_rows'] = $this->chiller_model->count_chiller_by_plant($tanggal);
-		$config['per_page'] = 100;
+		$config['per_page'] = 10;
 		$config['uri_segment'] = 3;
 		$config['reuse_query_string'] = TRUE;
 
-		$this->pagination->initialize($config);
+		$per_page = (int) $config['per_page'];
+		$total_rows = (int) $config['total_rows'];
+		$page = max(1, (int) $this->input->get('page'));
+		$total_pages = max(1, (int) ceil($total_rows / $per_page));
+		$page = min($page, $total_pages);
+		$start = ($page - 1) * $per_page;
 
-		$start = (int) ($this->uri->segment(3) ?? 0);
+		$start = ($page - 1) * $per_page;
 
 		$data = [
 			'chiller' => $this->chiller_model->get_chiller_by_plant(
@@ -45,7 +50,10 @@ class Chiller extends MY_Controller
 				$start,
 				$tanggal
 			),
-			'pagination' => $this->pagination->create_links(),
+			'current_page' => $page,
+			'per_page' => $per_page,
+			'total_rows' => $total_rows,
+			'total_pages' => $total_pages,
 			'start' => $start,
 			'filter_tanggal' => $tanggal
 		];

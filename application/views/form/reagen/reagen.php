@@ -49,7 +49,7 @@
 					</thead>
 					<tbody>
 						<?php
-						$no = 1;
+						$no = (int) ($start ?? 0) + 1;
 						$nama_bulan = [
 							1 => 'Januari',
 							2 => 'Februari',
@@ -104,6 +104,10 @@
 					</tbody>
 				</table>
 			</div>
+
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 		</div>
 	</div>
 </div>

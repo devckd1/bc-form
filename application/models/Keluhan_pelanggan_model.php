@@ -231,7 +231,7 @@ class Keluhan_pelanggan_model extends CI_Model
 	/**
 	 * Mengambil seluruh data keluhan berdasarkan plant aktif.
 	 */
-	public function get_data_by_plant()
+	public function get_data_by_plant($limit = null, $start = 0)
 	{
 		$plant = $this->session->userdata('plant');
 		$tipe_user = $this->session->userdata('tipe_user');
@@ -242,11 +242,28 @@ class Keluhan_pelanggan_model extends CI_Model
 			$this->db->where('plant', $plant);
 		}
 
-		return $this->db
-			->order_by('tanggal_keluhan', 'DESC')
-			->order_by('created_at', 'DESC')
-			->get()
-			->result();
+		$this->db->order_by('tanggal_keluhan', 'DESC');
+		$this->db->order_by('created_at', 'DESC');
+
+		if ($limit !== null) {
+			$this->db->limit((int) $limit, (int) $start);
+		}
+
+		return $this->db->get()->result();
+	}
+
+	public function count_data_by_plant()
+	{
+		$plant = $this->session->userdata('plant');
+		$tipe_user = $this->session->userdata('tipe_user');
+
+		$this->db->from($this->table);
+
+		if ($tipe_user != 9) {
+			$this->db->where('plant', $plant);
+		}
+
+		return (int) $this->db->count_all_results();
 	}
 
 	/**

@@ -178,9 +178,9 @@ $filter_tanggal = $filter_tanggal ?? '';
 				</table>
 			</div>
 
-			<div class="mt-3">
-				<?= $pagination ?? ''; ?>
-			</div>
+			<?php $this->load->view('form/partials/server_pagination', compact('current_page', 'per_page', 'total_rows', 'total_pages')); ?>
+
+
 
 			<?php if (in_array($tipe_user, [0, 1, 2, 9], true)): ?>
 				<br>
@@ -290,6 +290,8 @@ $filter_tanggal = $filter_tanggal ?? '';
 		// DataTables hanya menangani pencarian dan pengurutan.
 		if ($.fn.DataTable) {
 			$('#dataTableSeasoning').DataTable({
+				paging: false,
+				info: false,
 				ordering: true,
 				searching: true,
 				paging: false,
